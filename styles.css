@@ -5,7 +5,7 @@
   --green: #1b6d59;
   --green-dark: #155343;
   --mint: #e4f0e9;
-  --cream: #f6efe3;
+  --cream: #f7f0e9;
   --paper: #fffdf8;
   --coral: #e4775d;
   --gold: #efbd54;
@@ -22,9 +22,12 @@ body {
   min-height: 100vh;
   margin: 0;
   color: var(--ink);
-  background:
-    radial-gradient(ellipse at 12% 8%, #fff8e9 0, transparent 30rem),
-    var(--cream);
+  background-color: var(--cream);
+  background-image:
+    url("assets/batik-pattern.svg"),
+    radial-gradient(ellipse at 12% 8%, #fff8f1 0, transparent 30rem);
+  background-repeat: repeat, no-repeat;
+  background-size: 220px 220px, auto;
 }
 
 button { font: inherit; }
