@@ -1,6 +1,6 @@
 # Kembara Bahasa
 
-A no-build browser prototype for a Malay-learning adventure set in Singapore. Students join Aaliyah and Ahmad in Kampong Gelam, complete a quick level check, practise Malay at a PSLE, O-Level or Higher Malay level, and encounter short cultural fact cards between challenges. Character art lives in `assets/` and can be changed independently of the game logic.
+A no-build browser prototype for a Malay-learning adventure set in Singapore. Students join Aaliyah and Ahmad in Kampong Glam, complete a quick level check, and encounter short cultural fact cards between challenges. The challenge selector includes Malay, Basic Malay, Malay PSLE, O-Level Malay, and Higher Malay; the two new beginner levels currently reuse Malay PSLE lesson content. Character art lives in `assets/` and can be changed independently of the game logic.
 
 ## Run locally
 
