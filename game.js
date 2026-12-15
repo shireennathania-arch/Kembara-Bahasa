@@ -163,40 +163,11 @@ function renderIntro() {
         <div class="path"></div>
         <div class="character-pair">
           <div class="student student-aaliyah">
-            <svg class="student-art" viewBox="0 0 120 200" role="img" aria-label="Aaliyah, a student explorer wearing a coral tudung and carrying a satchel">
-              <ellipse cx="60" cy="190" rx="39" ry="7" fill="#435b4e" opacity=".18"/>
-              <path d="M37 139 31 177l-3 9h23l4-40m15-7 7 39 5 9h22l-5-49" fill="#315b50"/>
-              <path d="m29 180-4 7q-1 5 4 5h23q3 0 2-4l-3-8m33 0-3 7q-1 5 4 5h23q3 0 2-4l-4-8" fill="#e4775d"/>
-              <path d="M36 83q24-13 49 1l14 55q-36 17-78 0z" fill="#e3b958"/>
-              <path d="M34 91q-12 8-16 32l-5 24q-1 7 6 8 6 1 8-5l11-29m48-30q14 6 20 24l6 22q2 8-5 10-6 2-9-5l-11-25" fill="#c98766"/>
-              <path d="M26 50q-1-25 17-37Q59 2 77 13q18 11 17 35l-1 31q-9 24-33 25Q35 101 26 79z" fill="#c98766"/>
-              <path d="M29 56q-7-27 9-43Q48 0 68 4q23 3 31 23 5 12 0 30l-7 26q-4 20-20 27-9 4-17 1 17-15 17-37V59q-11 0-21-9-4 15-17 22l-4 17q-7-12-9-33" fill="#d97860"/>
-              <path d="M42 61q5-4 10 0m17 0q5-4 10 0" fill="none" stroke="#48382f" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M59 69q4 3 8 0m-9 12q6 5 13 0" fill="none" stroke="#824f43" stroke-width="2" stroke-linecap="round"/>
-              <path d="M25 121q-12 5-15 17" fill="none" stroke="#c98766" stroke-width="7" stroke-linecap="round"/>
-              <path d="M91 125q12 4 17 15" fill="none" stroke="#c98766" stroke-width="7" stroke-linecap="round"/>
-              <path d="M26 112q-11 3-13 12l18 11" fill="none" stroke="#2f6958" stroke-width="5" stroke-linecap="round"/>
-              <path d="M26 132q-6 15-8 22l23 5 4-22" fill="#2f6958" opacity=".92"/>
-              <path d="M20 141q12 1 21 7" fill="none" stroke="#efbd54" stroke-width="3"/>
-            </svg>
+            <img class="student-art" src="assets/aaliyah.svg" alt="Aaliyah, a student explorer wearing a coral tudung and carrying a satchel">
             <span class="student-name">Aaliyah</span>
           </div>
           <div class="student student-ahmad">
-            <svg class="student-art" viewBox="0 0 120 200" role="img" aria-label="Ahmad, a student explorer with short dark hair, a green shirt and a backpack">
-              <ellipse cx="60" cy="190" rx="39" ry="7" fill="#435b4e" opacity=".18"/>
-              <path d="m39 137-3 42-4 8h23l7-44m10-6 7 42 5 8h23l-5-49" fill="#354d66"/>
-              <path d="m33 180-3 7q-1 5 4 5h23q3 0 2-4l-4-8m36 0-3 7q-1 5 4 5h22q4 0 2-4l-4-8" fill="#34453e"/>
-              <path d="M36 82q24-12 49 1l15 56q-38 17-80 0z" fill="#4d806a"/>
-              <path d="M35 90q-14 3-17 20l-7 28q-2 8 5 10 7 2 9-5l12-24m47-28q15 5 20 21l6 21q2 8-5 10-7 2-9-5l-11-25" fill="#bd805f"/>
-              <path d="M38 43q0-24 22-27 23 0 25 27v33q-7 20-24 20-17-1-23-20z" fill="#bd805f"/>
-              <path d="M37 51Q30 31 41 17q7-11 20-10 14-1 23 8 12 13 5 37l-5-4-4-15q-11 3-22-3-4 13-16 20z" fill="#342b29"/>
-              <path d="M44 58q5-4 10 0m16 0q5-4 10 0" fill="none" stroke="#352a25" stroke-width="2.5" stroke-linecap="round"/>
-              <path d="M60 66q4 4 8 0m-10 13q7 5 14 0" fill="none" stroke="#815042" stroke-width="2" stroke-linecap="round"/>
-              <path d="M27 89q-8 2-10 11l-5 27 16 5 12-29m48-13q11 2 16 11l8 24-16 7-14-29" fill="none" stroke="#efbd54" stroke-width="6" stroke-linecap="round"/>
-              <path d="M86 111q17-2 22 13l4 26q-14 9-28 1l-4-26q-1-10 6-14" fill="#df9a43"/>
-              <path d="M89 119q7-4 14 0m-11 7h8" fill="none" stroke="#fff0c8" stroke-width="2" stroke-linecap="round"/>
-              <path d="M26 126q-11 6-14 18m76-16q12 5 17 14" fill="none" stroke="#bd805f" stroke-width="7" stroke-linecap="round"/>
-            </svg>
+            <img class="student-art" src="assets/ahmad.svg" alt="Ahmad, a student explorer with short dark hair, a green shirt and a backpack">
             <span class="student-name">Ahmad</span>
           </div>
         </div>

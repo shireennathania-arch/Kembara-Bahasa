@@ -277,10 +277,10 @@ h1 {
 
 .student-art {
   display: block;
-  width: 105px;
-  height: 175px;
+  width: 145px;
+  height: auto;
   overflow: visible;
-  filter: drop-shadow(0 5px 3px rgb(32 59 56 / 10%));
+  filter: drop-shadow(0 7px 7px rgb(32 59 56 / 12%));
 }
 
 .student-ahmad { transform: translateY(3px); }
@@ -609,7 +609,7 @@ select {
   .hero-copy { padding: 34px 28px 28px; }
   .hero-visual { min-height: 300px; }
   .character-pair { right: 13%; bottom: 9px; }
-  .student-art { width: 90px; height: 150px; }
+  .student-art { width: 112px; }
   .hero-copy p { font-size: 14px; }
   .feature-row { margin: 19px 0 22px; }
   .story-controls { gap: 6px; }
