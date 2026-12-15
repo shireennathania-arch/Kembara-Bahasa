@@ -1,0 +1,343 @@
+const levels = ["PSLE Malay", "O-Level Malay", "Higher Malay"];
+
+const placementQuestions = [
+  {
+    prompt: "Pilih maksud perkataan “menjelajah”.",
+    answers: ["To explore", "To borrow", "To repair"],
+    correct: 0,
+    explanation: "“Menjelajah” bermaksud pergi ke tempat-tempat untuk melihat dan mengenali kawasan itu."
+  },
+  {
+    prompt: "Pilih ayat yang menggunakan imbuhan dengan betul.",
+    answers: [
+      "Aisyah dan Danish mengunjungi muzium itu.",
+      "Aisyah dan Danish berkunjungan muzium itu.",
+      "Aisyah dan Danish terkunjung muzium itu."
+    ],
+    correct: 0,
+    explanation: "Kata kerja “mengunjungi” sesuai digunakan sebelum objek, iaitu “muzium itu”."
+  },
+  {
+    prompt: "“Walaupun hujan renyai-renyai, mereka meneruskan perjalanan.” Apakah maksud “walaupun” dalam ayat ini?",
+    answers: ["A reason", "A contrast", "A sequence"],
+    correct: 1,
+    explanation: "“Walaupun” menunjukkan pertentangan: hujan turun, tetapi mereka tetap meneruskan perjalanan."
+  }
+];
+
+const lessons = [
+  {
+    title: "A clue in Kampong Gelam",
+    scene: "Kampong Gelam",
+    dialogue: {
+      "PSLE Malay": "<strong>Aisyah:</strong> “Jom kita ___ kawasan ini dan cari kedai buku lama!”",
+      "O-Level Malay": "<strong>Danish:</strong> “Untuk memahami kawasan ini, kita perlu ___ lorong-lorongnya dengan teliti.”",
+      "Higher Malay": "<strong>Aisyah:</strong> “Cara terbaik mengenali warisan setempat ialah dengan ___ kawasan ini sambil memerhatikan seni binanya.”"
+    },
+    prompts: {
+      "PSLE Malay": "Pilih perkataan yang paling sesuai untuk melengkapkan ayat.",
+      "O-Level Malay": "Pilih kata kerja yang paling tepat mengikut konteks ayat.",
+      "Higher Malay": "Pilih kata kerja yang paling tepat dan bernuansa sesuai dengan konteks."
+    },
+    options: {
+      "PSLE Malay": ["menjelajah", "meminjam", "membaiki"],
+      "O-Level Malay": ["menelusuri", "menyimpan", "menghentikan"],
+      "Higher Malay": ["menelusuri", "mengabaikan", "menangguhkan"]
+    },
+    correct: 0,
+    explanations: {
+      "PSLE Malay": "Tepat! “Menjelajah” bermaksud meneroka atau pergi melihat-lihat sesuatu kawasan.",
+      "O-Level Malay": "Tepat! “Menelusuri” bermaksud mengikuti atau menjelajahi sesuatu laluan dengan teliti.",
+      "Higher Malay": "Tepat! “Menelusuri” sesuai kerana mereka meneroka lorong sambil memerhatikan persekitaran."
+    },
+    fact: {
+      icon: "🏘️",
+      title: "A neighbourhood with many stories",
+      caption: "Fakta budaya · Kampong Gelam",
+      text: "Kampong Gelam is a historic Singapore neighbourhood with Malay, Arab and Bugis heritage. The name is often linked to the gelam tree, which once grew in the area. Look out for the shophouses and different architectural details as you explore."
+    }
+  },
+  {
+    title: "A sentence with a twist",
+    scene: "A shaded lane",
+    dialogue: {
+      "PSLE Malay": "<strong>Danish:</strong> “Cuaca panas, ___ kami tetap berjalan kaki.”",
+      "O-Level Malay": "<strong>Aisyah:</strong> “___ cuaca agak panas, mereka tetap meneruskan pencarian.”",
+      "Higher Malay": "<strong>Danish:</strong> “___ cuaca terik, semangat mereka untuk mengenali warisan setempat tidak luntur.”"
+    },
+    prompts: {
+      "PSLE Malay": "Pilih kata hubung yang menunjukkan keadaan yang berbeza daripada jangkaan.",
+      "O-Level Malay": "Pilih kata hubung yang paling sesuai untuk menunjukkan pertentangan.",
+      "Higher Malay": "Pilih kata hubung yang paling gramatis untuk menghubungkan dua idea yang bertentangan."
+    },
+    options: {
+      "PSLE Malay": ["tetapi", "kerana", "supaya"],
+      "O-Level Malay": ["Walaupun", "Oleh sebab", "Sementara"],
+      "Higher Malay": ["Meskipun", "Lantaran", "Semenjak"]
+    },
+    correct: 0,
+    explanations: {
+      "PSLE Malay": "Betul! “Tetapi” menghubungkan dua idea yang berbeza: cuaca panas, namun mereka terus berjalan.",
+      "O-Level Malay": "Betul! “Walaupun” memperkenalkan keadaan yang tidak menghalang mereka daripada meneruskan pencarian.",
+      "Higher Malay": "Betul! “Meskipun” bermaksud walaupun dan sesuai dalam ayat yang lebih formal."
+    },
+    fact: {
+      icon: "🌙",
+      title: "A festive greeting to know",
+      caption: "Fakta budaya · Hari Raya Aidilfitri",
+      text: "“Selamat Hari Raya” is a greeting shared during Hari Raya Aidilfitri. Families and friends may visit one another, share food and spend time together. Ketupat—rice cooked in a woven palm-leaf casing—is one familiar festive dish."
+    }
+  },
+  {
+    title: "Write it in your travel journal",
+    scene: "A view across the city",
+    dialogue: {
+      "PSLE Malay": "<strong>Aisyah:</strong> “Tulis satu ayat tentang tempat yang kamu suka di Kampong Gelam.”",
+      "O-Level Malay": "<strong>Danish:</strong> “Bina satu ayat yang menerangkan sebab kamu ingin kembali ke sini.”",
+      "Higher Malay": "<strong>Aisyah:</strong> “Rumuskan pengalaman kamu dengan satu ayat yang menunjukkan penghargaan terhadap warisan setempat.”"
+    },
+    prompts: {
+      "PSLE Malay": "Apakah ayat yang paling sesuai untuk jurnal pengembara?",
+      "O-Level Malay": "Pilih ayat yang jelas serta menggunakan kata hubung sebab dan akibat dengan betul.",
+      "Higher Malay": "Pilih ayat yang paling berkesan, gramatis dan sesuai untuk rumusan reflektif."
+    },
+    options: {
+      "PSLE Malay": [
+        "Saya suka melihat bangunan lama di Kampong Gelam.",
+        "Kampong Gelam saya suka bangunan melihat.",
+        "Saya melihat kerana bangunan lama suka."
+      ],
+      "O-Level Malay": [
+        "Saya ingin kembali kerana seni bina di sini sungguh menarik.",
+        "Saya ingin kembali tetapi seni bina di sini sungguh menarik.",
+        "Saya ingin kembali supaya seni bina di sini sungguh menarik."
+      ],
+      "Higher Malay": [
+        "Pengalaman menelusuri Kampong Gelam menyedarkan saya bahawa warisan sejarah wajar dihargai dan dipelihara.",
+        "Saya pergi Kampong Gelam dan tempat itu ada sejarah serta saya suka.",
+        "Warisan sejarah dipelihara kerana saya sudah pulang ke rumah."
+      ]
+    },
+    correct: 0,
+    explanations: {
+      "PSLE Malay": "Bagus! Ayat ini mempunyai susunan yang jelas dan menerangkan perkara yang disukai.",
+      "O-Level Malay": "Bagus! “Kerana” menghubungkan sebab—seni bina yang menarik—dengan akibat, iaitu keinginan untuk kembali.",
+      "Higher Malay": "Bagus! Ayat ini menggunakan kosa kata yang tepat dan menyampaikan refleksi tentang kepentingan warisan."
+    }
+  }
+];
+
+const game = document.querySelector("#game");
+let screen = "intro";
+let placementIndex = 0;
+let placementScore = 0;
+let lessonIndex = 0;
+let lessonScore = 0;
+let selectedLevel = levels[0];
+let answerState = null;
+
+function escapeHtml(value) {
+  return value.replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[char]);
+}
+
+function renderIntro() {
+  screen = "intro";
+  game.innerHTML = `
+    <div class="screen hero">
+      <div class="hero-copy">
+        <span class="eyebrow">Singapore · Bahasa Melayu</span>
+        <h1>Every journey has a story.</h1>
+        <p>Join Aisyah and Danish as they explore Singapore, solve little language challenges and discover the stories behind Malay culture.</p>
+        <div class="feature-row">
+          <span class="feature-pill">✦ PSLE to Higher Malay</span>
+          <span class="feature-pill">✦ Learn through stories</span>
+          <span class="feature-pill">✦ Culture along the way</span>
+        </div>
+        <button class="button" data-action="start-placement">Start your journey <span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+      <div class="hero-visual" aria-label="Illustration of Singapore shophouses and two student explorers">
+        <div class="sky"></div><div class="sun"></div><div class="mosque-dome"></div>
+        <div class="shophouses"><div class="shop"></div><div class="shop"></div><div class="shop"></div><div class="shop"></div></div>
+        <div class="path"></div><div class="character-pair"><div class="character"></div><div class="character"></div></div>
+        <span class="hero-sticker">Kampong Gelam · Singapore</span>
+      </div>
+    </div>`;
+}
+
+function renderPlacement() {
+  screen = "placement";
+  const question = placementQuestions[placementIndex];
+  const progress = (placementIndex / placementQuestions.length) * 100;
+  game.innerHTML = `
+    <section class="screen panel narrow">
+      <span class="eyebrow">Quick check · Starting point</span>
+      <h2>Let’s find your starting level.</h2>
+      <p class="panel-intro">Try these three short questions. We’ll suggest a level, and you can change it anytime during the adventure.</p>
+      <div class="progress-track" aria-label="Placement progress"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <div class="question-count">QUESTION ${placementIndex + 1} OF ${placementQuestions.length}</div>
+      <p class="question">${escapeHtml(question.prompt)}</p>
+      <div class="answers">${question.answers.map((answer, index) => answerButton(answer, index)).join("")}</div>
+      ${answerState ? feedbackMarkup(answerState) : ""}
+      ${answerState ? `<div class="action-row"><button class="button" data-action="next-placement">${placementIndex === placementQuestions.length - 1 ? "See my level" : "Next question"} <span class="arrow" aria-hidden="true">→</span></button></div>` : ""}
+    </section>`;
+}
+
+function answerButton(answer, index) {
+  let stateClass = "";
+  if (answerState && index === answerState.correct) stateClass = "correct";
+  else if (answerState && index === answerState.selected && !answerState.isCorrect) stateClass = "incorrect";
+  return `<button class="answer ${stateClass}" data-action="answer" data-index="${index}" ${answerState ? "disabled" : ""}><span class="answer-letter">${String.fromCharCode(65 + index)}</span><span>${escapeHtml(answer)}</span></button>`;
+}
+
+function feedbackMarkup(state) {
+  const title = state.isCorrect ? "Bagus! That's right." : "Good try—here's why.";
+  return `<div class="feedback ${state.isCorrect ? "" : "is-wrong"}" role="status"><strong>${title}</strong>${escapeHtml(state.explanation)}</div>`;
+}
+
+function finishPlacement() {
+  selectedLevel = placementScore === 0 ? levels[0] : placementScore === 1 ? levels[1] : levels[2];
+  lessonIndex = 0;
+  lessonScore = 0;
+  answerState = null;
+  renderLesson();
+}
+
+function renderLesson() {
+  screen = "lesson";
+  const lesson = lessons[lessonIndex];
+  const progress = ((lessonIndex + 1) / lessons.length) * 100;
+  game.innerHTML = `
+    <section class="screen">
+      <div class="story-head">
+        <span class="level-badge">${selectedLevel}</span>
+        <div class="story-controls">
+          <label for="level-select">Challenge level</label>
+          <select id="level-select" aria-label="Challenge level">${levels.map((level) => `<option ${level === selectedLevel ? "selected" : ""}>${level}</option>`).join("")}</select>
+        </div>
+      </div>
+      <div class="progress-track" aria-label="Chapter progress"><div class="progress-fill" style="width:${progress}%"></div></div>
+      <article class="story-card">
+        <div class="story-scene">
+          <span class="scene-label">Chapter 1 · ${lesson.scene}</span>
+          <h2>${lesson.title}</h2><div class="scene-landmark" aria-hidden="true"></div>
+        </div>
+        <div class="story-content">
+          <div class="dialogue">${lesson.dialogue[selectedLevel]}</div>
+          <div class="story-meta"><span>LANGUAGE CHALLENGE</span><span>✦ ${lessonIndex + 1} / ${lessons.length}</span></div>
+          <p class="question">${lesson.prompts[selectedLevel]}</p>
+          <div class="answers">${lesson.options[selectedLevel].map((answer, index) => answerButton(answer, index)).join("")}</div>
+          ${answerState ? feedbackMarkup(answerState) : ""}
+          ${answerState ? `<div class="action-row"><button class="button" data-action="continue-lesson">${lesson.fact ? "Discover a culture fact" : lessonIndex === lessons.length - 1 ? "Finish chapter" : "Continue"} <span class="arrow" aria-hidden="true">→</span></button></div>` : ""}
+        </div>
+      </article>
+    </section>`;
+}
+
+function renderFact() {
+  screen = "fact";
+  const fact = lessons[lessonIndex].fact;
+  game.innerHTML = `
+    <section class="screen panel narrow">
+      <div class="fact-panel">
+        <div class="fact-icon" aria-hidden="true">${fact.icon}</div>
+        <p class="fact-caption">${fact.caption}</p>
+        <h2>${fact.title}</h2>
+        <p>${fact.text}</p>
+        <button class="button" data-action="continue-fact">${lessonIndex === lessons.length - 1 ? "Back to the story" : "Continue exploring"} <span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+    </section>`;
+}
+
+function renderCompletion() {
+  screen = "completion";
+  const message = lessonScore === lessons.length
+    ? "Hebat! You solved every challenge and filled your travel journal with new words."
+    : "Every new word is progress. Your next Singapore stop is waiting!";
+  game.innerHTML = `
+    <section class="screen panel narrow completion">
+      <div class="completion-mark" aria-hidden="true">✦</div>
+      <span class="eyebrow">Chapter complete</span>
+      <h2>One more place to remember.</h2>
+      <p>${message}</p>
+      <div class="score-card"><strong>${lessonScore} / ${lessons.length}</strong><span>language challenges solved</span></div>
+      <p>Next stop: another Singapore neighbourhood, with more Malay to discover.</p>
+      <button class="button" data-action="replay">Explore Kampong Gelam again <span class="arrow" aria-hidden="true">↻</span></button>
+    </section>`;
+}
+
+function handleAnswer(index) {
+  if (answerState) return;
+  const isPlacement = screen === "placement";
+  const item = isPlacement ? placementQuestions[placementIndex] : lessons[lessonIndex];
+  const isCorrect = index === item.correct;
+  if (isCorrect) {
+    if (isPlacement) placementScore += 1;
+    else lessonScore += 1;
+  }
+  answerState = {
+    selected: index,
+    correct: item.correct,
+    isCorrect,
+    explanation: isPlacement ? item.explanation : item.explanations[selectedLevel]
+  };
+  if (isPlacement) renderPlacement();
+  else renderLesson();
+}
+
+game.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-action]");
+  if (!button) return;
+  const action = button.dataset.action;
+
+  if (action === "start-placement") {
+    placementIndex = 0;
+    placementScore = 0;
+    answerState = null;
+    renderPlacement();
+  } else if (action === "answer") {
+    handleAnswer(Number(button.dataset.index));
+  } else if (action === "next-placement") {
+    if (placementIndex < placementQuestions.length - 1) {
+      placementIndex += 1;
+      answerState = null;
+      renderPlacement();
+    } else {
+      finishPlacement();
+    }
+  } else if (action === "continue-lesson") {
+    if (lessons[lessonIndex].fact) {
+      renderFact();
+    } else if (lessonIndex < lessons.length - 1) {
+      lessonIndex += 1;
+      answerState = null;
+      renderLesson();
+    } else {
+      renderCompletion();
+    }
+  } else if (action === "continue-fact") {
+    if (lessonIndex < lessons.length - 1) {
+      lessonIndex += 1;
+      answerState = null;
+      renderLesson();
+    } else {
+      renderCompletion();
+    }
+  } else if (action === "replay") {
+    placementScore = 0;
+    lessonScore = 0;
+    lessonIndex = 0;
+    answerState = null;
+    renderLesson();
+  }
+});
+
+game.addEventListener("change", (event) => {
+  if (event.target.matches("#level-select")) {
+    selectedLevel = event.target.value;
+    renderLesson();
+  }
+});
+
+renderIntro();
