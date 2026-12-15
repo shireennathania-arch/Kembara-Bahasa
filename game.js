@@ -1,4 +1,96 @@
 const levels = ["PSLE Malay", "O-Level Malay", "Higher Malay"];
+const PLAYER_STORAGE_KEY = "kembara-bahasa-player-v1";
+const DAILY_CHECKIN_COINS = 20;
+const LESSON_ANSWER_COINS = 5;
+const SEVEN_DAY_STREAK_BONUS = 50;
+
+function isPlayerData(value) {
+  return value !== null
+    && typeof value === "object"
+    && Number.isSafeInteger(value.coins)
+    && value.coins >= 0
+    && Number.isSafeInteger(value.streak)
+    && value.streak >= 0
+    && (value.lastCheckIn === null || /^\d{4}-\d{2}-\d{2}$/.test(value.lastCheckIn));
+}
+
+function loadPlayerData() {
+  try {
+    const stored = localStorage.getItem(PLAYER_STORAGE_KEY);
+    if (!stored) return { coins: 0, streak: 0, lastCheckIn: null };
+    const playerData = JSON.parse(stored);
+    if (!isPlayerData(playerData)) throw new Error("Stored player rewards are invalid.");
+    return playerData;
+  } catch (error) {
+    console.error("Could not load saved player rewards.", error);
+    return { coins: 0, streak: 0, lastCheckIn: null };
+  }
+}
+
+function savePlayerData() {
+  try {
+    localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(player));
+  } catch (error) {
+    console.error("Could not save player rewards in this browser.", error);
+  }
+}
+
+function localDateKey(date = new Date()) {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function isYesterday(dateKey) {
+  const yesterday = new Date();
+  yesterday.setDate(yesterday.getDate() - 1);
+  return dateKey === localDateKey(yesterday);
+}
+
+function activeStreak() {
+  if (!player.lastCheckIn) return 0;
+  if (player.lastCheckIn === localDateKey() || isYesterday(player.lastCheckIn)) return player.streak;
+  return 0;
+}
+
+function updatePlayerHud() {
+  document.querySelector("#coin-balance").textContent = player.coins.toLocaleString();
+  document.querySelector("#streak-count").textContent = activeStreak();
+
+  const checkInButton = document.querySelector("#daily-checkin");
+  const claimedToday = player.lastCheckIn === localDateKey();
+  checkInButton.disabled = claimedToday;
+  checkInButton.setAttribute("aria-label", claimedToday
+    ? "Daily check-in collected today"
+    : `Collect ${DAILY_CHECKIN_COINS} coins for today's check-in`);
+  checkInButton.querySelector(".checkin-label").textContent = claimedToday ? "Collected" : "Daily check-in";
+  checkInButton.querySelector("strong").textContent = claimedToday ? "✓" : `+${DAILY_CHECKIN_COINS}`;
+}
+
+function showRewardToast(message) {
+  const toast = document.querySelector("#reward-toast");
+  toast.textContent = message;
+  toast.classList.add("is-visible");
+  window.clearTimeout(showRewardToast.timeout);
+  showRewardToast.timeout = window.setTimeout(() => toast.classList.remove("is-visible"), 3200);
+}
+
+function claimDailyCheckIn() {
+  const today = localDateKey();
+  if (player.lastCheckIn === today) return;
+
+  player.streak = isYesterday(player.lastCheckIn) ? player.streak + 1 : 1;
+  player.lastCheckIn = today;
+  const streakBonus = player.streak % 7 === 0 ? SEVEN_DAY_STREAK_BONUS : 0;
+  const reward = DAILY_CHECKIN_COINS + streakBonus;
+  player.coins += reward;
+  savePlayerData();
+  updatePlayerHud();
+
+  const bonusMessage = streakBonus ? ` Includes a ${SEVEN_DAY_STREAK_BONUS}-coin 7-day streak bonus!` : "";
+  showRewardToast(`Daily check-in complete: +${DAILY_CHECKIN_COINS} coins.${bonusMessage}`);
+}
 
 const placementQuestions = [
   {
@@ -128,6 +220,7 @@ const lessons = [
 ];
 
 const game = document.querySelector("#game");
+let player = loadPlayerData();
 let screen = "intro";
 let placementIndex = 0;
 let placementScore = 0;
@@ -147,33 +240,46 @@ function renderIntro() {
   game.innerHTML = `
     <div class="screen hero">
       <div class="hero-copy">
-        <span class="eyebrow">Singapore · Bahasa Melayu</span>
-        <h1>Every journey has a story.</h1>
-        <p>Join Aaliyah and Ahmad as they explore Singapore, solve little language challenges and discover the stories behind Malay culture.</p>
+        <span class="eyebrow">World 01 · Singapore</span>
+        <h1>Explore. Learn. Level up.</h1>
+        <p>Join Aaliyah and Ahmad on a story-driven quest through Singapore. Solve Malay challenges, collect coins and uncover the culture behind every stop.</p>
+        <div class="quest-card">
+          <span class="quest-icon" aria-hidden="true">✦</span>
+          <span class="quest-copy"><span>MAIN QUEST · CHAPTER 1</span><strong>A clue in Kampong Gelam</strong></span>
+          <span class="quest-arrow" aria-hidden="true">→</span>
+        </div>
         <div class="feature-row">
-          <span class="feature-pill">✦ PSLE to Higher Malay</span>
-          <span class="feature-pill">✦ Learn through stories</span>
-          <span class="feature-pill">✦ Culture along the way</span>
+          <span class="feature-pill">PSLE to Higher Malay</span>
+          <span class="feature-pill">Culture quests</span>
         </div>
-        <button class="button" data-action="start-placement">Start your journey <span class="arrow" aria-hidden="true">→</span></button>
+        <div class="daily-mission">
+          <span class="daily-mission-icon" aria-hidden="true">☀</span>
+          <span><strong>Daily check-in reward</strong><small>+${DAILY_CHECKIN_COINS} coins · +${SEVEN_DAY_STREAK_BONUS} bonus every 7 days</small></span>
+        </div>
+        <button class="button play-button" data-action="start-placement"><span class="play-icon" aria-hidden="true">▶</span> Play Chapter 1</button>
       </div>
-      <div class="hero-visual" aria-label="Illustration of Singapore shophouses and student explorers Aaliyah and Ahmad">
-        <div class="sky"></div><div class="sun"></div><div class="mosque-dome"></div>
-        <div class="shophouses"><div class="shop"></div><div class="shop"></div><div class="shop"></div><div class="shop"></div></div>
-        <div class="path"></div>
-        <div class="character-pair">
-          <div class="student student-aaliyah">
-            <img class="student-art" src="assets/aaliyah.svg" alt="Aaliyah, a student explorer wearing a coral tudung and carrying a satchel">
-            <span class="student-name">Aaliyah</span>
+      <div class="hero-visual" role="img" aria-label="Animated 3D-style Singapore game world with shophouses and student explorers Aaliyah and Ahmad">
+        <div class="world-stage">
+          <div class="sky"></div><div class="sun"></div><div class="mosque-dome"></div>
+          <div class="shophouses"><div class="shop"></div><div class="shop"></div><div class="shop"></div><div class="shop"></div></div>
+          <div class="path"></div>
+          <div class="character-pair">
+            <div class="student student-aaliyah">
+              <img class="student-art" src="assets/aaliyah.svg" alt="">
+              <span class="student-name">Aaliyah</span>
+            </div>
+            <div class="student student-ahmad">
+              <img class="student-art" src="assets/ahmad.svg" alt="">
+              <span class="student-name">Ahmad</span>
+            </div>
           </div>
-          <div class="student student-ahmad">
-            <img class="student-art" src="assets/ahmad.svg" alt="Ahmad, a student explorer with short dark hair, a green shirt and a backpack">
-            <span class="student-name">Ahmad</span>
-          </div>
+          <div class="floating-coin" aria-hidden="true"><span>✦</span></div>
         </div>
-        <span class="hero-sticker">Kampong Gelam · Singapore</span>
+        <span class="hero-sticker">WORLD 01 <i>•</i> Kampong Gelam</span>
+        <span class="quest-marker"><span>✦</span> QUEST AVAILABLE</span>
       </div>
     </div>`;
+  updatePlayerHud();
 }
 
 function renderPlacement() {
@@ -203,7 +309,8 @@ function answerButton(answer, index) {
 
 function feedbackMarkup(state) {
   const title = state.isCorrect ? "Bagus! That's right." : "Good try—here's why.";
-  return `<div class="feedback ${state.isCorrect ? "" : "is-wrong"}" role="status"><strong>${title}</strong>${escapeHtml(state.explanation)}</div>`;
+  const reward = state.rewardCoins ? `<span class="answer-reward">+${state.rewardCoins} coins</span>` : "";
+  return `<div class="feedback ${state.isCorrect ? "" : "is-wrong"}" role="status"><strong>${title}${reward}</strong>${escapeHtml(state.explanation)}</div>`;
 }
 
 function finishPlacement() {
@@ -272,6 +379,7 @@ function renderCompletion() {
       <h2>One more place to remember.</h2>
       <p>${message}</p>
       <div class="score-card"><strong>${lessonScore} / ${lessons.length}</strong><span>language challenges solved</span></div>
+      <div class="chapter-reward"><span>Chapter coins earned</span><strong>+${lessonScore * LESSON_ANSWER_COINS} <span class="coin-token" aria-hidden="true">K</span></strong></div>
       <p>Next stop: another Singapore neighbourhood, with more Malay to discover.</p>
       <button class="button" data-action="replay">Explore Kampong Gelam again <span class="arrow" aria-hidden="true">↻</span></button>
     </section>`;
@@ -282,15 +390,23 @@ function handleAnswer(index) {
   const isPlacement = screen === "placement";
   const item = isPlacement ? placementQuestions[placementIndex] : lessons[lessonIndex];
   const isCorrect = index === item.correct;
+  let rewardCoins = 0;
   if (isCorrect) {
     if (isPlacement) placementScore += 1;
-    else lessonScore += 1;
+    else {
+      lessonScore += 1;
+      rewardCoins = LESSON_ANSWER_COINS;
+      player.coins += rewardCoins;
+      savePlayerData();
+      updatePlayerHud();
+    }
   }
   answerState = {
     selected: index,
     correct: item.correct,
     isCorrect,
-    explanation: isPlacement ? item.explanation : item.explanations[selectedLevel]
+    explanation: isPlacement ? item.explanation : item.explanations[selectedLevel],
+    rewardCoins
   };
   if (isPlacement) renderPlacement();
   else renderLesson();
@@ -350,4 +466,6 @@ game.addEventListener("change", (event) => {
   }
 });
 
+document.querySelector("#daily-checkin").addEventListener("click", claimDailyCheckIn);
+updatePlayerHud();
 renderIntro();

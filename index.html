@@ -17,8 +17,24 @@
           <span>kembara bahasa</span>
         </a>
         <span class="topbar-note">A Malay learning adventure in Singapore</span>
+        <div class="player-hud" aria-label="Player rewards">
+          <div class="streak-meter" aria-label="Current daily check-in streak">
+            <span class="streak-icon" aria-hidden="true">✦</span>
+            <span id="streak-count">0</span>
+            <span class="streak-label">DAY STREAK</span>
+          </div>
+          <button id="daily-checkin" class="checkin-button" data-action="claim-daily-checkin">
+            <span class="checkin-label">Daily check-in</span>
+            <strong>+20</strong>
+          </button>
+          <div class="coin-wallet" aria-label="Coin balance">
+            <span class="coin-token" aria-hidden="true">K</span>
+            <span id="coin-balance">0</span>
+          </div>
+        </div>
       </header>
       <section id="game" class="game" aria-live="polite"></section>
+      <div id="reward-toast" class="reward-toast" role="status" aria-live="polite" aria-atomic="true"></div>
       <footer class="footer">
         <span>Belajar sambil menjelajah</span>
         <span>Learn as you explore</span>
