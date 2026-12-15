@@ -11,10 +11,11 @@ Open `index.html` in a modern browser. The game has no build step or runtime dep
 - Three-question placement check that recommends a starting challenge level.
 - First chapter with three interactive language activities and feedback.
 - Challenge selector to switch levels at any point.
+- Five Singapore attraction checkpoints with chapter-by-chapter unlocks.
 - Two cultural fact cards woven into the chapter.
 - Responsive layout and keyboard-focusable answer controls.
 - Daily check-in rewards, streak bonuses, and kuih lapis treats for correct lesson answers.
 
-Kuih lapis rewards and check-in streaks are saved in the current browser using local storage; progress does not sync across devices.
+Placement level, completed chapters, kuih lapis rewards, and check-in streaks are saved in the current browser using local storage; progress does not sync across devices.
 
 This is a learning prototype, not a curriculum-validated assessment. Question wording and cultural content should be reviewed by a Malay-language educator before classroom use.

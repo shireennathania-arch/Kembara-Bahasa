@@ -1,9 +1,114 @@
 const levels = ["Malay", "Basic Malay", "Malay PSLE", "O-Level Malay", "Higher Malay"];
 const placementLevels = ["Malay PSLE", "O-Level Malay", "Higher Malay"];
 const PLAYER_STORAGE_KEY = "kembara-bahasa-player-v1";
+const PROGRESS_STORAGE_KEY = "kembara-bahasa-progress-v1";
 const DAILY_CHECKIN_KUIH = 20;
 const LESSON_ANSWER_KUIH = 5;
 const SEVEN_DAY_STREAK_BONUS = 50;
+
+const chapters = [
+  {
+    location: "Kampong Glam",
+    title: "A clue in Kampong Glam",
+    icon: "🏘️",
+    x: "68%",
+    y: "32%",
+    fact: {
+      icon: "🏘️",
+      title: "A neighbourhood with many stories",
+      text: "Kampong Glam is a historic Singapore neighbourhood with Malay, Arab and Bugis heritage. The name is often linked to the gelam tree, which once grew in the area. Look out for the shophouses and different architectural details as you explore."
+    }
+  },
+  {
+    location: "Merlion Park",
+    title: "A mystery by the Merlion",
+    icon: "🦁",
+    x: "47%",
+    y: "49%",
+    fact: {
+      icon: "🦁",
+      title: "Singapore’s half-fish, half-lion symbol",
+      text: "The Merlion combines a fish tail, recalling Singapore’s beginnings as a fishing village, with a lion head linked to the name Singapura, or “lion city”."
+    }
+  },
+  {
+    location: "Gardens by the Bay",
+    title: "Secrets in the Supertree Grove",
+    icon: "🌳",
+    x: "67%",
+    y: "60%",
+    fact: {
+      icon: "🌳",
+      title: "A garden in the city",
+      text: "Gardens by the Bay brings together horticulture, design and sustainability. Its Supertrees collect solar energy and help support the gardens."
+    }
+  },
+  {
+    location: "Chinatown",
+    title: "A story along the shophouses",
+    icon: "🏮",
+    x: "29%",
+    y: "48%",
+    fact: {
+      icon: "🏮",
+      title: "Many communities, one neighbourhood",
+      text: "Singapore’s Chinatown is known for its heritage shophouses and places of worship. The area reflects the many communities that have shaped the city."
+    }
+  },
+  {
+    location: "Sentosa",
+    title: "The final island trail",
+    icon: "🏝️",
+    x: "39%",
+    y: "78%",
+    fact: {
+      icon: "🏝️",
+      title: "An island escape",
+      text: "Sentosa is a resort island just off Singapore’s southern coast. Its name comes from the Malay word sentosa, meaning peace and tranquillity."
+    }
+  }
+];
+
+function isGameProgress(value) {
+  return value !== null
+    && typeof value === "object"
+    && (value.level === null || levels.includes(value.level))
+    && Number.isSafeInteger(value.unlockedChapter)
+    && value.unlockedChapter >= 1
+    && value.unlockedChapter <= chapters.length
+    && Array.isArray(value.completedChapters)
+    && value.completedChapters.every((chapter) =>
+      Number.isSafeInteger(chapter)
+      && chapter >= 1
+      && chapter <= value.unlockedChapter
+      && (chapter < value.unlockedChapter || chapter === chapters.length)
+    );
+}
+
+function loadGameProgress() {
+  try {
+    const stored = localStorage.getItem(PROGRESS_STORAGE_KEY);
+    if (!stored) return { level: null, unlockedChapter: 1, completedChapters: [] };
+    const savedProgress = JSON.parse(stored);
+    if (!isGameProgress(savedProgress)) throw new Error("Stored game progress is invalid.");
+    return {
+      level: savedProgress.level,
+      unlockedChapter: savedProgress.unlockedChapter,
+      completedChapters: [...new Set(savedProgress.completedChapters)]
+    };
+  } catch (error) {
+    console.error("Could not load saved game progress.", error);
+    return { level: null, unlockedChapter: 1, completedChapters: [] };
+  }
+}
+
+function saveGameProgress() {
+  try {
+    localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(gameProgress));
+  } catch (error) {
+    console.error("Could not save game progress in this browser.", error);
+  }
+}
 
 function isPlayerData(value) {
   if (value === null || typeof value !== "object") return false;
@@ -230,12 +335,15 @@ const lessons = [
 
 const game = document.querySelector("#game");
 let player = loadPlayerData();
+let gameProgress = loadGameProgress();
 let screen = "intro";
 let placementIndex = 0;
 let placementScore = 0;
+let currentChapterIndex = Math.max(0, gameProgress.unlockedChapter - 1);
 let lessonIndex = 0;
 let lessonScore = 0;
-let selectedLevel = levels[0];
+let activeLessons = lessons;
+let selectedLevel = gameProgress.level || levels[0];
 let answerState = null;
 
 function escapeHtml(value) {
@@ -246,26 +354,29 @@ function escapeHtml(value) {
 
 function renderIntro() {
   screen = "intro";
+  const hasPlacement = gameProgress.level !== null;
+  const chapter = chapters[gameProgress.unlockedChapter - 1];
+  const allChaptersComplete = gameProgress.completedChapters.length === chapters.length;
   game.innerHTML = `
     <div class="screen hero">
       <div class="hero-copy">
         <span class="eyebrow">World 01 · Singapore</span>
         <h1>Explore. Learn. Level up.</h1>
         <p>Join Aaliyah and Ahmad on a story-driven quest through Singapore. Solve Malay challenges, collect kuih lapis treats and uncover the culture behind every stop.</p>
-        <div class="quest-card">
+        <button class="quest-card" data-action="${hasPlacement ? "open-map" : "start-placement"}">
           <span class="quest-icon" aria-hidden="true">✦</span>
-          <span class="quest-copy"><span>MAIN QUEST · CHAPTER 1</span><strong>Check your current level</strong></span>
+          <span class="quest-copy"><span>${hasPlacement ? allChaptersComplete ? "QUEST COMPLETE" : `MAIN QUEST · CHAPTER ${gameProgress.unlockedChapter}` : "MAIN QUEST · PLACEMENT TEST"}</span><strong>${hasPlacement ? allChaptersComplete ? "All checkpoints explored!" : chapter.title : "Check your current level"}</strong></span>
           <span class="quest-arrow" aria-hidden="true">→</span>
-        </div>
+        </button>
         <div class="feature-row">
-          <span class="feature-pill">Malay PSLE to Higher Malay</span>
+          <span class="feature-pill">${hasPlacement ? `Your level · ${selectedLevel}` : "Malay PSLE to Higher Malay"}</span>
           <span class="feature-pill">Culture quests</span>
         </div>
         <div class="daily-mission">
           <span class="daily-mission-icon" aria-hidden="true">☀</span>
           <span><strong>Daily check-in reward</strong><small>+${DAILY_CHECKIN_KUIH} kuih lapis · +${SEVEN_DAY_STREAK_BONUS} bonus every 7 days</small></span>
         </div>
-        <button class="button play-button" data-action="start-placement"><span class="play-icon" aria-hidden="true">▶</span> Play Chapter 1</button>
+        ${hasPlacement ? `<button class="button play-button" data-action="open-map"><span class="play-icon" aria-hidden="true">▶</span> Play Chapter ${gameProgress.unlockedChapter}</button>` : ""}
       </div>
       <div class="hero-visual" role="img" aria-label="Animated Singapore skyline with Aaliyah and Ahmad exploring">
         <div class="world-stage">
@@ -316,6 +427,73 @@ function getLessonLevel(level) {
   return ["Malay", "Basic Malay"].includes(level) ? "Malay PSLE" : level;
 }
 
+function replacePlaceName(value, location) {
+  if (typeof value === "string") return value.replaceAll("Kampong Glam", location);
+  if (Array.isArray(value)) return value.map((item) => replacePlaceName(item, location));
+  if (value !== null && typeof value === "object") {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, replacePlaceName(item, location)]));
+  }
+  return value;
+}
+
+function buildChapterLessons(chapterIndex) {
+  const chapter = chapters[chapterIndex];
+  return lessons.map((lesson, index) => {
+    const activity = replacePlaceName(lesson, chapter.location);
+    if (index === 0) {
+      activity.scene = chapter.location;
+      activity.title = chapter.title;
+    }
+    if (chapterIndex > 0) {
+      activity.fact = index === 0
+        ? { ...chapter.fact, caption: `Fakta budaya · ${chapter.location}` }
+        : null;
+    }
+    return activity;
+  });
+}
+
+function renderMap() {
+  screen = "map";
+  const completedCount = gameProgress.completedChapters.length;
+  const allComplete = completedCount === chapters.length;
+  game.innerHTML = `
+    <section class="screen map-screen">
+      <div class="map-heading">
+        <div>
+          <span class="eyebrow">Singapore · ${completedCount} / ${chapters.length} checkpoints</span>
+          <h2>Singapore Explorer Map</h2>
+          <p>Visit each place, finish its chapter, and unlock your next stop.</p>
+        </div>
+        <span class="level-badge">${selectedLevel}</span>
+      </div>
+      <div class="map-stage" role="group" aria-label="Singapore map with five attraction checkpoints">
+        <div class="map-board">
+          <img class="map-art" src="assets/singapore-map.svg" alt="">
+          <svg class="map-route" viewBox="0 0 1000 560" aria-hidden="true">
+            <path d="M680 180 C590 205 530 240 470 275 S550 325 670 336 S425 285 290 269 S345 390 390 437" />
+          </svg>
+          ${chapters.map((chapter, index) => {
+            const chapterNumber = index + 1;
+            const isCompleted = gameProgress.completedChapters.includes(chapterNumber);
+            const isLocked = chapterNumber > gameProgress.unlockedChapter;
+            const status = isCompleted ? "completed" : isLocked ? "locked" : "unlocked";
+            return `<button class="map-checkpoint is-${status}" data-action="start-chapter" data-chapter="${chapterNumber}" aria-label="Chapter ${chapterNumber}: ${chapter.location}, ${status}" ${isLocked ? "disabled" : ""}>
+              <span class="checkpoint-icon" aria-hidden="true">${chapter.icon}</span>
+              <span class="checkpoint-copy"><strong>Chapter ${chapterNumber}</strong><small>${chapter.location}</small></span>
+              <span class="checkpoint-state" aria-hidden="true">${isCompleted ? "✓" : isLocked ? "🔒" : "→"}</span>
+            </button>`;
+          }).join("")}
+        </div>
+      </div>
+      <div class="map-legend"><span><i class="legend-dot is-ready"></i>Ready</span><span><i class="legend-dot is-done"></i>Completed</span><span><i class="legend-dot is-locked"></i>Locked</span></div>
+      <div class="map-actions">
+        <p>${allComplete ? "Amazing! You have explored every checkpoint." : `Next up: ${chapters[gameProgress.unlockedChapter - 1].location}`}</p>
+        <button class="button button-secondary" data-action="home">Back to home</button>
+      </div>
+    </section>`;
+}
+
 function answerButton(answer, index) {
   let stateClass = "";
   if (answerState && index === answerState.correct) stateClass = "correct";
@@ -330,18 +508,51 @@ function feedbackMarkup(state) {
 }
 
 function finishPlacement() {
-  selectedLevel = placementLevels[placementScore];
+  selectedLevel = placementLevels[Math.min(placementScore, placementLevels.length - 1)];
+  gameProgress = { level: selectedLevel, unlockedChapter: 1, completedChapters: [] };
+  saveGameProgress();
+  lessonIndex = 0;
+  lessonScore = 0;
+  answerState = null;
+  renderIntro();
+  showRewardToast(`Your ${selectedLevel} level is saved. Chapter 1 is ready!`);
+}
+
+function startChapter(chapterNumber) {
+  if (!gameProgress.level || chapterNumber < 1 || chapterNumber > gameProgress.unlockedChapter) return;
+  currentChapterIndex = chapterNumber - 1;
+  activeLessons = buildChapterLessons(currentChapterIndex);
   lessonIndex = 0;
   lessonScore = 0;
   answerState = null;
   renderLesson();
 }
 
+function finishChapter() {
+  const chapterNumber = currentChapterIndex + 1;
+  if (!gameProgress.completedChapters.includes(chapterNumber)) {
+    gameProgress.completedChapters.push(chapterNumber);
+    gameProgress.unlockedChapter = Math.min(chapterNumber + 1, chapters.length);
+    saveGameProgress();
+  }
+  renderCompletion();
+}
+
+function continueChapter() {
+  if (lessonIndex < activeLessons.length - 1) {
+    lessonIndex += 1;
+    answerState = null;
+    renderLesson();
+  } else {
+    finishChapter();
+  }
+}
+
 function renderLesson() {
   screen = "lesson";
-  const lesson = lessons[lessonIndex];
+  const lesson = activeLessons[lessonIndex];
   const lessonLevel = getLessonLevel(selectedLevel);
-  const progress = ((lessonIndex + 1) / lessons.length) * 100;
+  const progress = ((lessonIndex + 1) / activeLessons.length) * 100;
   game.innerHTML = `
     <section class="screen">
       <div class="story-head">
@@ -354,16 +565,16 @@ function renderLesson() {
       <div class="progress-track" aria-label="Chapter progress"><div class="progress-fill" style="width:${progress}%"></div></div>
       <article class="story-card">
         <div class="story-scene">
-          <span class="scene-label">Chapter 1 · ${lesson.scene}</span>
+          <span class="scene-label">Chapter ${currentChapterIndex + 1} · ${lesson.scene}</span>
           <h2>${lesson.title}</h2><div class="scene-landmark" aria-hidden="true"></div>
         </div>
         <div class="story-content">
           <div class="dialogue">${lesson.dialogue[lessonLevel]}</div>
-          <div class="story-meta"><span>LANGUAGE CHALLENGE</span><span>✦ ${lessonIndex + 1} / ${lessons.length}</span></div>
+          <div class="story-meta"><span>LANGUAGE CHALLENGE</span><span>✦ ${lessonIndex + 1} / ${activeLessons.length}</span></div>
           <p class="question">${lesson.prompts[lessonLevel]}</p>
           <div class="answers">${lesson.options[lessonLevel].map((answer, index) => answerButton(answer, index)).join("")}</div>
           ${answerState ? feedbackMarkup(answerState) : ""}
-          ${answerState ? `<div class="action-row"><button class="button" data-action="continue-lesson">${lesson.fact ? "Discover a culture fact" : lessonIndex === lessons.length - 1 ? "Finish chapter" : "Continue"} <span class="arrow" aria-hidden="true">→</span></button></div>` : ""}
+          ${answerState ? `<div class="action-row"><button class="button" data-action="continue-lesson">${lesson.fact ? "Discover a culture fact" : lessonIndex === activeLessons.length - 1 ? "Finish chapter" : "Continue"} <span class="arrow" aria-hidden="true">→</span></button></div>` : ""}
         </div>
       </article>
     </section>`;
@@ -371,7 +582,7 @@ function renderLesson() {
 
 function renderFact() {
   screen = "fact";
-  const fact = lessons[lessonIndex].fact;
+  const fact = activeLessons[lessonIndex].fact;
   game.innerHTML = `
     <section class="screen panel narrow">
       <div class="fact-panel">
@@ -379,33 +590,35 @@ function renderFact() {
         <p class="fact-caption">${fact.caption}</p>
         <h2>${fact.title}</h2>
         <p>${fact.text}</p>
-        <button class="button" data-action="continue-fact">${lessonIndex === lessons.length - 1 ? "Back to the story" : "Continue exploring"} <span class="arrow" aria-hidden="true">→</span></button>
+        <button class="button" data-action="continue-fact">${lessonIndex === activeLessons.length - 1 ? "Back to the story" : "Continue exploring"} <span class="arrow" aria-hidden="true">→</span></button>
       </div>
     </section>`;
 }
 
 function renderCompletion() {
   screen = "completion";
-  const message = lessonScore === lessons.length
-    ? "Hebat! You solved every challenge and filled your travel journal with new words."
-    : "Every new word is progress. Your next Singapore stop is waiting!";
+  const chapter = chapters[currentChapterIndex];
+  const nextChapter = chapters[gameProgress.unlockedChapter - 1];
+  const allComplete = gameProgress.completedChapters.length === chapters.length;
+  const message = allComplete
+    ? "Hebat! You explored every checkpoint and filled your travel journal with new words."
+    : `${nextChapter.location} is now unlocked. Continue your Singapore adventure on the map!`;
   game.innerHTML = `
     <section class="screen panel narrow completion">
       <div class="completion-mark" aria-hidden="true">✦</div>
-      <span class="eyebrow">Chapter complete</span>
-      <h2>One more place to remember.</h2>
+      <span class="eyebrow">Chapter ${currentChapterIndex + 1} complete · ${chapter.location}</span>
+      <h2>${allComplete ? "Every checkpoint explored!" : "Your next stop is unlocked!"}</h2>
       <p>${message}</p>
-      <div class="score-card"><strong>${lessonScore} / ${lessons.length}</strong><span>language challenges solved</span></div>
+      <div class="score-card"><strong>${lessonScore} / ${activeLessons.length}</strong><span>language challenges solved</span></div>
       <div class="chapter-reward"><span>Kuih lapis earned</span><strong>+${lessonScore * LESSON_ANSWER_KUIH} <span class="lapis-treat lapis-small" aria-hidden="true"><span class="lapis-face"><i></i><i></i><b></b></span></span></strong></div>
-      <p>Next stop: another Singapore neighbourhood, with more Malay to discover.</p>
-      <button class="button" data-action="replay">Explore Kampong Glam again <span class="arrow" aria-hidden="true">↻</span></button>
+      <button class="button" data-action="show-map">See the Singapore map <span class="arrow" aria-hidden="true">→</span></button>
     </section>`;
 }
 
 function handleAnswer(index) {
   if (answerState) return;
   const isPlacement = screen === "placement";
-  const item = isPlacement ? placementQuestions[placementIndex] : lessons[lessonIndex];
+  const item = isPlacement ? placementQuestions[placementIndex] : activeLessons[lessonIndex];
   const isCorrect = index === item.correct;
   let rewardKuih = 0;
   if (isCorrect) {
@@ -435,10 +648,17 @@ game.addEventListener("click", (event) => {
   const action = button.dataset.action;
 
   if (action === "start-placement") {
+    if (gameProgress.level) return;
     placementIndex = 0;
     placementScore = 0;
     answerState = null;
     renderPlacement();
+  } else if (action === "open-map" || action === "show-map") {
+    if (gameProgress.level) renderMap();
+  } else if (action === "start-chapter") {
+    startChapter(Number(button.dataset.chapter));
+  } else if (action === "home") {
+    renderIntro();
   } else if (action === "answer") {
     handleAnswer(Number(button.dataset.index));
   } else if (action === "next-placement") {
@@ -450,37 +670,28 @@ game.addEventListener("click", (event) => {
       finishPlacement();
     }
   } else if (action === "continue-lesson") {
-    if (lessons[lessonIndex].fact) {
+    if (activeLessons[lessonIndex].fact) {
       renderFact();
-    } else if (lessonIndex < lessons.length - 1) {
-      lessonIndex += 1;
-      answerState = null;
-      renderLesson();
     } else {
-      renderCompletion();
+      continueChapter();
     }
   } else if (action === "continue-fact") {
-    if (lessonIndex < lessons.length - 1) {
-      lessonIndex += 1;
-      answerState = null;
-      renderLesson();
-    } else {
-      renderCompletion();
-    }
-  } else if (action === "replay") {
-    placementScore = 0;
-    lessonScore = 0;
-    lessonIndex = 0;
-    answerState = null;
-    renderLesson();
+    continueChapter();
   }
 });
 
 game.addEventListener("change", (event) => {
   if (event.target.matches("#level-select")) {
     selectedLevel = event.target.value;
+    gameProgress.level = selectedLevel;
+    saveGameProgress();
     renderLesson();
   }
+});
+
+document.querySelector(".wordmark").addEventListener("click", (event) => {
+  event.preventDefault();
+  renderIntro();
 });
 
 document.querySelector("#daily-checkin").addEventListener("click", claimDailyCheckIn);
