@@ -258,7 +258,7 @@ function renderIntro() {
         </div>
         <button class="button play-button" data-action="start-placement"><span class="play-icon" aria-hidden="true">▶</span> Play Chapter 1</button>
       </div>
-      <div class="hero-visual" role="img" aria-label="Animated 3D-style Singapore game world with shophouses and student explorers Aaliyah in her pink hijab and Ahmad">
+      <div class="hero-visual" role="img" aria-label="Animated 3D-style Singapore game world with Aaliyah in her pink hijab and Ahmad in pink baju Melayu with a songkok">
         <div class="world-stage">
           <div class="sky"></div><div class="sun"></div><div class="mosque-dome"></div>
           <div class="shophouses"><div class="shop"></div><div class="shop"></div><div class="shop"></div><div class="shop"></div></div>
@@ -269,7 +269,7 @@ function renderIntro() {
               <span class="student-name">Aaliyah</span>
             </div>
             <div class="student student-ahmad">
-              <img class="student-art" src="assets/ahmad.svg" alt="">
+              <img class="student-art" src="assets/ahmad.png" alt="">
               <span class="student-name">Ahmad</span>
             </div>
           </div>
