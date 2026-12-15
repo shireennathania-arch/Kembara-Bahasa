@@ -1,14 +1,14 @@
 const levels = ["PSLE Malay", "O-Level Malay", "Higher Malay"];
 const PLAYER_STORAGE_KEY = "kembara-bahasa-player-v1";
-const DAILY_CHECKIN_COINS = 20;
-const LESSON_ANSWER_COINS = 5;
+const DAILY_CHECKIN_KUIH = 20;
+const LESSON_ANSWER_KUIH = 5;
 const SEVEN_DAY_STREAK_BONUS = 50;
 
 function isPlayerData(value) {
-  return value !== null
-    && typeof value === "object"
-    && Number.isSafeInteger(value.coins)
-    && value.coins >= 0
+  if (value === null || typeof value !== "object") return false;
+  const balance = Number.isSafeInteger(value.kuih) ? value.kuih : value.coins;
+  return Number.isSafeInteger(balance)
+    && balance >= 0
     && Number.isSafeInteger(value.streak)
     && value.streak >= 0
     && (value.lastCheckIn === null || /^\d{4}-\d{2}-\d{2}$/.test(value.lastCheckIn));
@@ -17,13 +17,21 @@ function isPlayerData(value) {
 function loadPlayerData() {
   try {
     const stored = localStorage.getItem(PLAYER_STORAGE_KEY);
-    if (!stored) return { coins: 0, streak: 0, lastCheckIn: null };
-    const playerData = JSON.parse(stored);
-    if (!isPlayerData(playerData)) throw new Error("Stored player rewards are invalid.");
+    if (!stored) return { kuih: 0, streak: 0, lastCheckIn: null };
+    const savedData = JSON.parse(stored);
+    if (!isPlayerData(savedData)) throw new Error("Stored player rewards are invalid.");
+    const playerData = {
+      kuih: Number.isSafeInteger(savedData.kuih) ? savedData.kuih : savedData.coins,
+      streak: savedData.streak,
+      lastCheckIn: savedData.lastCheckIn
+    };
+    if (!Number.isSafeInteger(savedData.kuih)) {
+      localStorage.setItem(PLAYER_STORAGE_KEY, JSON.stringify(playerData));
+    }
     return playerData;
   } catch (error) {
     console.error("Could not load saved player rewards.", error);
-    return { coins: 0, streak: 0, lastCheckIn: null };
+    return { kuih: 0, streak: 0, lastCheckIn: null };
   }
 }
 
@@ -55,7 +63,7 @@ function activeStreak() {
 }
 
 function updatePlayerHud() {
-  document.querySelector("#coin-balance").textContent = player.coins.toLocaleString();
+  document.querySelector("#kuih-balance").textContent = player.kuih.toLocaleString();
   document.querySelector("#streak-count").textContent = activeStreak();
 
   const checkInButton = document.querySelector("#daily-checkin");
@@ -63,9 +71,9 @@ function updatePlayerHud() {
   checkInButton.disabled = claimedToday;
   checkInButton.setAttribute("aria-label", claimedToday
     ? "Daily check-in collected today"
-    : `Collect ${DAILY_CHECKIN_COINS} coins for today's check-in`);
+    : `Collect ${DAILY_CHECKIN_KUIH} kuih lapis for today's check-in`);
   checkInButton.querySelector(".checkin-label").textContent = claimedToday ? "Collected" : "Daily check-in";
-  checkInButton.querySelector("strong").textContent = claimedToday ? "✓" : `+${DAILY_CHECKIN_COINS}`;
+  checkInButton.querySelector("strong").textContent = claimedToday ? "✓" : `+${DAILY_CHECKIN_KUIH}`;
 }
 
 function showRewardToast(message) {
@@ -83,13 +91,13 @@ function claimDailyCheckIn() {
   player.streak = isYesterday(player.lastCheckIn) ? player.streak + 1 : 1;
   player.lastCheckIn = today;
   const streakBonus = player.streak % 7 === 0 ? SEVEN_DAY_STREAK_BONUS : 0;
-  const reward = DAILY_CHECKIN_COINS + streakBonus;
-  player.coins += reward;
+  const reward = DAILY_CHECKIN_KUIH + streakBonus;
+  player.kuih += reward;
   savePlayerData();
   updatePlayerHud();
 
-  const bonusMessage = streakBonus ? ` Includes a ${SEVEN_DAY_STREAK_BONUS}-coin 7-day streak bonus!` : "";
-  showRewardToast(`Daily check-in complete: +${DAILY_CHECKIN_COINS} coins.${bonusMessage}`);
+  const bonusMessage = streakBonus ? ` Includes ${SEVEN_DAY_STREAK_BONUS} bonus kuih lapis!` : "";
+  showRewardToast(`Daily check-in complete: +${DAILY_CHECKIN_KUIH} kuih lapis.${bonusMessage}`);
 }
 
 const placementQuestions = [
@@ -242,7 +250,7 @@ function renderIntro() {
       <div class="hero-copy">
         <span class="eyebrow">World 01 · Singapore</span>
         <h1>Explore. Learn. Level up.</h1>
-        <p>Join Aaliyah and Ahmad on a story-driven quest through Singapore. Solve Malay challenges, collect coins and uncover the culture behind every stop.</p>
+        <p>Join Aaliyah and Ahmad on a story-driven quest through Singapore. Solve Malay challenges, collect kuih lapis treats and uncover the culture behind every stop.</p>
         <div class="quest-card">
           <span class="quest-icon" aria-hidden="true">✦</span>
           <span class="quest-copy"><span>MAIN QUEST · CHAPTER 1</span><strong>A clue in Kampong Gelam</strong></span>
@@ -254,15 +262,15 @@ function renderIntro() {
         </div>
         <div class="daily-mission">
           <span class="daily-mission-icon" aria-hidden="true">☀</span>
-          <span><strong>Daily check-in reward</strong><small>+${DAILY_CHECKIN_COINS} coins · +${SEVEN_DAY_STREAK_BONUS} bonus every 7 days</small></span>
+          <span><strong>Daily check-in reward</strong><small>+${DAILY_CHECKIN_KUIH} kuih lapis · +${SEVEN_DAY_STREAK_BONUS} bonus every 7 days</small></span>
         </div>
         <button class="button play-button" data-action="start-placement"><span class="play-icon" aria-hidden="true">▶</span> Play Chapter 1</button>
       </div>
-      <div class="hero-visual" role="img" aria-label="Animated 3D-style Singapore game world with Aaliyah in her pink hijab and Ahmad in pink baju Melayu with a songkok">
+      <div class="hero-visual" role="img" aria-label="Animated Singapore skyline with Aaliyah and Ahmad exploring">
         <div class="world-stage">
-          <div class="sky"></div><div class="sun"></div><div class="mosque-dome"></div>
-          <div class="shophouses"><div class="shop"></div><div class="shop"></div><div class="shop"></div><div class="shop"></div></div>
-          <div class="path"></div>
+          <div class="sky"></div>
+          <img class="singapore-world" src="assets/singapore-skyline.png" alt="">
+          <div class="water-shimmer" aria-hidden="true"></div>
           <div class="character-pair">
             <div class="student student-aaliyah">
               <img class="student-art" src="assets/aaliyah.png" alt="">
@@ -273,9 +281,12 @@ function renderIntro() {
               <span class="student-name">Ahmad</span>
             </div>
           </div>
-          <div class="floating-coin" aria-hidden="true"><span>✦</span></div>
+          <div class="floating-kuih" aria-hidden="true">
+            <span class="lapis-treat lapis-floating"><span class="lapis-face"><i></i><i></i><b></b></span></span>
+            <span class="kuih-sparkle">✦</span>
+          </div>
         </div>
-        <span class="hero-sticker">WORLD 01 <i>•</i> Kampong Gelam</span>
+        <span class="hero-sticker">WORLD 01 <i>•</i> Singapore Skyline</span>
         <span class="quest-marker"><span>✦</span> QUEST AVAILABLE</span>
       </div>
     </div>`;
@@ -309,7 +320,7 @@ function answerButton(answer, index) {
 
 function feedbackMarkup(state) {
   const title = state.isCorrect ? "Bagus! That's right." : "Good try—here's why.";
-  const reward = state.rewardCoins ? `<span class="answer-reward">+${state.rewardCoins} coins</span>` : "";
+  const reward = state.rewardKuih ? `<span class="answer-reward">+${state.rewardKuih} kuih</span>` : "";
   return `<div class="feedback ${state.isCorrect ? "" : "is-wrong"}" role="status"><strong>${title}${reward}</strong>${escapeHtml(state.explanation)}</div>`;
 }
 
@@ -379,7 +390,7 @@ function renderCompletion() {
       <h2>One more place to remember.</h2>
       <p>${message}</p>
       <div class="score-card"><strong>${lessonScore} / ${lessons.length}</strong><span>language challenges solved</span></div>
-      <div class="chapter-reward"><span>Chapter coins earned</span><strong>+${lessonScore * LESSON_ANSWER_COINS} <span class="coin-token" aria-hidden="true">K</span></strong></div>
+      <div class="chapter-reward"><span>Kuih lapis earned</span><strong>+${lessonScore * LESSON_ANSWER_KUIH} <span class="lapis-treat lapis-small" aria-hidden="true"><span class="lapis-face"><i></i><i></i><b></b></span></span></strong></div>
       <p>Next stop: another Singapore neighbourhood, with more Malay to discover.</p>
       <button class="button" data-action="replay">Explore Kampong Gelam again <span class="arrow" aria-hidden="true">↻</span></button>
     </section>`;
@@ -390,13 +401,13 @@ function handleAnswer(index) {
   const isPlacement = screen === "placement";
   const item = isPlacement ? placementQuestions[placementIndex] : lessons[lessonIndex];
   const isCorrect = index === item.correct;
-  let rewardCoins = 0;
+  let rewardKuih = 0;
   if (isCorrect) {
     if (isPlacement) placementScore += 1;
     else {
       lessonScore += 1;
-      rewardCoins = LESSON_ANSWER_COINS;
-      player.coins += rewardCoins;
+      rewardKuih = LESSON_ANSWER_KUIH;
+      player.kuih += rewardKuih;
       savePlayerData();
       updatePlayerHud();
     }
@@ -406,7 +417,7 @@ function handleAnswer(index) {
     correct: item.correct,
     isCorrect,
     explanation: isPlacement ? item.explanation : item.explanations[selectedLevel],
-    rewardCoins
+    rewardKuih
   };
   if (isPlacement) renderPlacement();
   else renderLesson();
